@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>웹 클라이언트 테스트</title>
+</head>
+<body>
+    <h2>웹 사용자 화면 (HMI)</h2>
+    <h3>수신된 바퀴 RPM: <span id="rpm">0</span></h3>
+    <hr>
+    <button onclick="sendCall('301호')">301호 호출</button>
+    <button onclick="sendCall('302호')">302호 호출</button>
+
+    <script>
+        const ws = new WebSocket("ws://localhost:8765");
+
+        ws.onmessage = (event) => {
+            const data = JSON.parse(event.data);
+            if (data.rpm) {
+                document.getElementById("rpm").innerText = data.rpm;
+            }
+        };
+
+        function sendCall(room) {
+            const msg = JSON.stringify({ cmd: "call", target: room });
+            ws.send(msg);
+            console.log("명령 전송:", msg);
+        }
+    </script>
+</body>
+</html>
